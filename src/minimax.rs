@@ -168,5 +168,47 @@ pub fn score_only(board: &Board) -> i32 {
 pub fn my_heuristic(board: &Board) -> i32 {
     // Checkpoint 3. `board.score()` is a reasonable first guess: it says who is ahead.
     // It's also blind to everything that hasn't finished yet. Make it see more.
-    board.score()
+
+    let mut score = board.score();
+    //board size
+    let n = board.size() as isize;
+
+    //direction check
+    let directions = [
+        (0,1),
+        (1,0),
+        (1,1),
+        (1,-1),
+    ];
+
+
+    //check each starting cell
+    for row in 0..n{
+        for col in 0..n{
+            for (dr,dc) in directions {
+                //finding third cell
+                let row2 = row + 2 * dr;
+                let col2 = col + 2 * dc;
+
+                //passover position out of board
+                if row2 < 0 || row2 >= n ||
+                   col2 < 0 || col2 >= n {
+                    continue;
+                   }
+                // read cells
+                let a = board.cell(row as usize, col as usize);
+                let b = board.cell((row + dr) as usize, (col + dc) as usize);
+                let c = board.cell(row2 as usize, col2 as usize);
+
+                //open pairs for X
+                if (a == Cell::X && b == Cell::X && c == Cell::Empty) ||
+                   (a == Cell::X && b == Cell::Empty && c == Cell::X) ||
+                   (a == Cell::Empty && b == Cell::X && c == Cell::X) {
+                    score -= 1;
+            }
+        }
     }
+}
+    //return
+    score
+}
