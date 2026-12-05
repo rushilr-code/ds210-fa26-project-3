@@ -35,20 +35,72 @@ impl Standing {
 /// Play every ordered pair of agents on every board in `boards`, the first of the pair as
 /// X. Each game is recorded in both agents' standings. Returns the standings sorted by
 /// points, highest first, with ties broken by name.
-pub fn round_robin(agents: &[Box<dyn Agent>], boards: &[Board], time_limit: Duration) -> Vec<Standing> {
-    // Checkpoint 3.
-    //   1. One `Standing` per agent, in the same order as `agents`. `Standing::new` takes
-    //      the name, and every agent has one: `agents[i].name()`.
-    //   2. For every pair of different agents i and j, and every board, play one game
-    //      with i as X and j as O. `play_game` wants `&dyn Agent`, and `agents[i]` is a
-    //      `Box<dyn Agent>`, so pass `&*agents[i]`: `*` to get at the thing in the box, `&`
-    //      to borrow it.
-    //   3. Record each result on both agents' lines. `Outcome::Win(Player::X)` means the
-    //      agent playing X won, whichever agent that was.
-    //   4. Sort by points, highest first. For ties, by name.
-    todo!("Checkpoint 3: round_robin")
+pub fn round_robin(
+    agents: &[Box<dyn Agent>],
+    boards: &[Board],
+    time_limit: Duration,
+) -> Vec<Standing> {
+    // Create one standing for each agent
+    let mut standings = Vec::new();
+
+    for agent in agents {
+        standings.push(Standing::new(agent.name()));
     }
 
+    // Play every agent against every other agent
+    for i in 0..agents.len() {
+        for j in 0..agents.len() {
+            // Skip games against the same agent
+            if i == j {
+                continue;
+            }
+
+            // Play on every starting board
+            for board in boards {
+                let result = play_game(
+                    &*agents[i],
+                    &*agents[j],
+                    board,
+                    time_limit,
+                    false,
+                );
+
+                // Record results for both agents
+                match result.outcome {
+                    Outcome::Win(Player::X) => {
+                        standings[i].wins += 1;
+                        standings[j].losses += 1;
+                    }
+                    Outcome::Win(Player::O) => {
+                        standings[j].wins += 1;
+                        standings[i].losses += 1;
+                    }
+                    Outcome::Draw => {
+                        standings[i].draws += 1;
+                        standings[j].draws += 1;
+                    }
+                }
+            }
+        }
+    }
+
+    // Sort by points, then alphabetically
+    for i in 0..standings.len() {
+        for j in 0..standings.len() - 1 {
+            if standings[j].points() < standings[j + 1].points()
+                || (standings[j].points() == standings[j + 1].points()
+                    && standings[j].name > standings[j + 1].name)
+            {
+                let temp = standings[j].clone();
+                standings[j] = standings[j + 1].clone();
+                standings[j + 1] = temp;
+            }
+        }
+    }
+
+    // Return the final standings
+    standings
+}
 /// Print standings as a table.
 pub fn print_standings(standings: &[Standing]) {
     let width = standings.iter().map(|s| s.name.len()).max().unwrap_or(4).max(4);

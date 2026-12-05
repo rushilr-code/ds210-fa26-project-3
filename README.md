@@ -1,6 +1,6 @@
 # Project 3: Tic Tac Toe
 
-**Author:** _your name here_
+**Author:** Rushil Ranjan
 
 **GitHub username:** _the account your project repos are under_
 
@@ -66,15 +66,17 @@ Answer the questions from the project handout here, under the headings below. Le
 **Write the answers yourself.** AI can help you understand a question, but the words here have to be yours. The AI citation at the end is required: what you used, for what, and how. If you used none, say so.
 
 ### 1. Clone or undo
-
+In my search method I did a move and then undid the move. I did this because it avoids creating a clone of the board and clone of each move. If i had cloned instead of undoing it would used more time and memory, becuase it would create a new board for the move and another clone of the board for the moves around it. 
 ### 2. One trait, many agents
-
+Having separate structs makes it easier to add a classmate's agent because they only need to implement the Agent trait. Using one struct with an enum would keep the code together, but I would have to modify the enum and match statement every time I added an agent.
 ### 3. Why `Vec<Box<dyn Agent>>`
-
+Vec<Agent> does not work because a trait does not have a fixed size. Vec<Box<dyn Agent>> solves this by storing agents on the heap and using pointers, allowing different types of agents to be stored in the same vector.
 ### 4. How big is the tree
 
 ### 5. Your heuristic
-
+My heuristic rewards two-in-a-row patterns with an empty space by adding points for x and subtracting points for o. I added this because I wanted minimax to recognize potential scoring opportunities instead of only looking at completed lines.
 ### 6. Process
 
 ### AI citation
+     I used AI to fix my sorting for the last bit of round_robin, basically to sort them alphabetically and by score
+

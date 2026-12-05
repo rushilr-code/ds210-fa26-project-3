@@ -22,6 +22,7 @@ fn main() {
         Box::new(Minimax::with_heuristic(2, "mine", my_heuristic)),
         Box::new(Minimax::with_heuristic(4, "mine", my_heuristic)),
         // Add more here. Any function with the signature fn(&Board) -> i32 works:
+        Box::new(Minimax::with_heuristic(4, "open twos", my_heuristic)),
         // Box::new(Minimax::with_heuristic(3, "open twos", open_twos)),
     ];
 
